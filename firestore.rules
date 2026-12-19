@@ -2,14 +2,14 @@ rules_version = '2';
 // כללי אבטחה ל-Firestore של חוות שלי.
 // מבקרים יכולים רק להוסיף לחיצה או השארת פרטים – לא לקרוא, לא לשנות ולא למחוק.
 // רק המנהל (לפי המייל) יכול לקרוא, לסמן "טופל" ולמחוק.
-// החליפו את ADMIN_EMAIL@gmail.com במייל שלכם (אותו מייל כמו ב-firebase-config.js).
+// מייל המנהל מופיע גם ב-firebase-config.js.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['ADMIN_EMAIL@gmail.com'];
+        && request.auth.token.email in ['nirnagar11@gmail.com'];
     }
 
     function okSrc(s) { return s is string && s.size() <= 30; }

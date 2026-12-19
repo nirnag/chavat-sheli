@@ -2,16 +2,16 @@
 // מדביקים כאן את ה-firebaseConfig מ-Firebase Console → Project settings → Your apps → Web app.
 // (המפתחות האלה ציבוריים מטבעם – האבטחה נעשית בכללי Firestore שבקובץ firestore.rules)
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyC3Mpp83yQqrgtpGHo8ClTyxDTVHFIhH84",
+  authDomain: "chavat-sheli.firebaseapp.com",
+  projectId: "chavat-sheli",
+  storageBucket: "chavat-sheli.firebasestorage.app",
+  messagingSenderId: "379928264253",
+  appId: "1:379928264253:web:4da5450a44c225435eb454"
 };
 
 // המיילים שמורשים להיכנס לפאנל המנהלים (חייבים להופיע גם ב-firestore.rules)
-export const ADMIN_EMAILS = ["ADMIN_EMAIL@gmail.com"];
+export const ADMIN_EMAILS = ["nirnagar11@gmail.com"];
 
 // מספר הוואטסאפ של החווה (בפורמט בינלאומי, בלי + ובלי 0 בהתחלה)
 export const WA_PHONE = "972584272327";
