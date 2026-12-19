@@ -1,0 +1,27 @@
+// הגדרות Firebase של חוות שלי.
+// מדביקים כאן את ה-firebaseConfig מ-Firebase Console → Project settings → Your apps → Web app.
+// (המפתחות האלה ציבוריים מטבעם – האבטחה נעשית בכללי Firestore שבקובץ firestore.rules)
+export const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+
+// המיילים שמורשים להיכנס לפאנל המנהלים (חייבים להופיע גם ב-firestore.rules)
+export const ADMIN_EMAILS = ["ADMIN_EMAIL@gmail.com"];
+
+// מספר הוואטסאפ של החווה (בפורמט בינלאומי, בלי + ובלי 0 בהתחלה)
+export const WA_PHONE = "972584272327";
+
+// ההודעה שנשלחת לפי מקור ההגעה (?src=...)
+export const WA_MESSAGES = {
+  facebook: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך הפייסבוק.",
+  instagram: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך האינסטגרם.",
+  site: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך האתר.",
+  default: "שלום, אשמח לקבל פרטים על הפעילות בחווה."
+};
+
+export const SOURCE_NAMES = { facebook: "פייסבוק", instagram: "אינסטגרם", site: "האתר", direct: "ישיר" };

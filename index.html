@@ -179,7 +179,7 @@ footer a{color:#fff}
       <a href="#details">פרטים</a>
       <a href="#contact">תיאום</a>
     </div>
-    <a class="btn wa wa-link" href="https://wa.me/972584232723"><svg><use href="#wa"/></svg>וואטסאפ</a>
+    <a class="btn wa wa-link" href="https://wa.me/972584272327"><svg><use href="#wa"/></svg>וואטסאפ</a>
   </div>
 </nav>
 
@@ -191,7 +191,7 @@ footer a{color:#fff}
       <h1>מרחב נשימה, חיבור ושקט בטבע</h1>
       <p>בחווה שלנו, במושב שדמה, אנחנו מזמינים אתכם לקחת רגע לעצמכם, להתנתק מהשגרה וליהנות מחוויית רכיבה בטבע – באווירה רגועה, אישית ומכילה.</p>
       <div class="cta">
-        <a class="btn wa wa-link" href="https://wa.me/972584232723"><svg><use href="#wa"/></svg>תיאום בוואטסאפ</a>
+        <a class="btn wa wa-link" href="https://wa.me/972584272327"><svg><use href="#wa"/></svg>תיאום בוואטסאפ</a>
         <a class="btn ghost form-link" href="https://forms.gle/ciFUum2jzkoPxozJ8">לשאלון ההיכרות</a>
       </div>
     </div>
@@ -285,7 +285,7 @@ footer a{color:#fff}
           <li><b>קבוצה</b><span>עד 4 משתתפים</span></li>
           <li><b>מועד</b><span>בתיאום מראש</span></li>
           <li><b>מיקום</b><span>חוות שלי – מושב שדמה<span class="navs"><a class="nav-btn" href="https://maps.app.goo.gl/62yU4JRygLe655kP9">Google Maps</a><a class="nav-btn" href="https://waze.com/ul?ll=31.8281944,34.7357222&amp;navigate=yes">Waze</a></span></span></li>
-          <li><b>לפרטים</b><span><a class="wa-link" href="https://wa.me/972584232723">שליחת הודעה בוואטסאפ</a></span></li>
+          <li><b>לפרטים</b><span><a class="wa-link" href="https://wa.me/972584272327">שליחת הודעה בוואטסאפ</a></span></li>
         </ul>
       </div>
     </div>
@@ -317,7 +317,7 @@ footer a{color:#fff}
       <p>כמה דקות בלבד – ואנחנו נדאג לכל השאר.</p>
       <a class="btn br form-link" href="https://forms.gle/ciFUum2jzkoPxozJ8">למילוי השאלון</a>
       <div class="or">יש שאלה? כתבו לנו</div>
-      <a class="btn wa wa-link" href="https://wa.me/972584232723"><svg><use href="#wa"/></svg>שליחת הודעה בוואטסאפ</a>
+      <a class="btn wa wa-link" href="https://wa.me/972584272327"><svg><use href="#wa"/></svg>שליחת הודעה בוואטסאפ</a>
       <p class="sign">מחכים לפגוש אתכם ולחלוק יחד רגעים של טבע, חיבור ושקט 💙<br><b>צוות חוות שלי</b></p>
     </div>
   </div>
@@ -326,17 +326,17 @@ footer a{color:#fff}
 <footer>
   <div class="wrap">
     <div><strong>חוות שלי</strong> – חווה לטיפול בלוחמים באמצעות סוסים · מושב שדמה</div>
-    <div><a class="wa-link" href="https://wa.me/972584232723">כתבו לנו בוואטסאפ</a> · <a class="form-link" href="https://forms.gle/ciFUum2jzkoPxozJ8">שאלון היכרות</a></div>
+    <div><a class="wa-link" href="https://wa.me/972584272327">כתבו לנו בוואטסאפ</a> · <a class="form-link" href="https://forms.gle/ciFUum2jzkoPxozJ8">שאלון היכרות</a></div>
     <div>📍 <a href="https://maps.app.goo.gl/62yU4JRygLe655kP9">מושב שדמה – Google Maps</a> · <a href="https://waze.com/ul?ll=31.8281944,34.7357222&amp;navigate=yes">Waze</a></div>
   </div>
 </footer>
 
-<a class="float wa-link" href="https://wa.me/972584232723" aria-label="שליחת הודעה בוואטסאפ"><svg><use href="#wa"/></svg></a>
+<a class="float wa-link" href="https://wa.me/972584272327" aria-label="שליחת הודעה בוואטסאפ"><svg><use href="#wa"/></svg></a>
 
 <script>
 {
-  const PHONE = '972584232723';
-  const greet = 'היי, הגעתי מהאתר של חוות שלי ואשמח לפרטים על טיול הסוסים 🐎';
+  const PHONE = '972584272327';
+  const greet = 'שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך האתר.';
   document.querySelectorAll('.wa-link').forEach(a => {
     a.href = 'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(greet);
     a.target = '_blank'; a.rel = 'noopener';
@@ -371,6 +371,10 @@ footer a{color:#fff}
 
   document.querySelectorAll('.form-link,.nav-btn,footer a[href^="https"]').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
 }
+</script>
+<script type="module">
+import { save, isMobile } from './track.js';
+document.querySelectorAll('.wa-link').forEach(a => a.addEventListener('click', () => save('clicks', { src: 'site', mobile: isMobile(), ref: (document.referrer || '').slice(0, 200) })));
 </script>
 </body>
 </html>
