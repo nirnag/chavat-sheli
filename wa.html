@@ -56,7 +56,8 @@ import { WA_PHONE, WA_MESSAGES } from './firebase-config.js?v=3';
 import { save, isMobile } from './track.js?v=3';
 
 const params = new URLSearchParams(location.search);
-const src = (params.get('src') || (/facebook|fb\./i.test(document.referrer) || params.has('fbclid') ? 'facebook' : 'direct'))
+const pathSrc = location.pathname.split('/').filter(Boolean).pop() || '';
+const src = (params.get('src') || (/^(facebook|instagram|fb|ig)$/i.test(pathSrc) ? ({fb:'facebook',ig:'instagram'}[pathSrc.toLowerCase()] || pathSrc) : '') || (/facebook|fb\./i.test(document.referrer) || params.has('fbclid') ? 'facebook' : 'direct'))
   .toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'direct';
 const text = WA_MESSAGES[src] || WA_MESSAGES.default;
 const waUrl = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(text);
