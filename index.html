@@ -373,7 +373,7 @@ footer a{color:#fff}
 }
 </script>
 <script type="module">
-import { save, isMobile } from './track.js';
+import { save, isMobile } from './track.js?v=3';
 document.querySelectorAll('.wa-link').forEach(a => a.addEventListener('click', () => save('clicks', { src: 'site', mobile: isMobile(), ref: (document.referrer || '').slice(0, 200) })));
 </script>
 </body>

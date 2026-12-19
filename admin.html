@@ -120,7 +120,7 @@ tr.done td{opacity:.5}
 </main>
 
 <script type="module">
-import { firebaseConfig, ADMIN_EMAILS, SOURCE_NAMES } from './firebase-config.js';
+import { firebaseConfig, ADMIN_EMAILS, SOURCE_NAMES } from './firebase-config.js?v=3';
 const $ = id => document.getElementById(id);
 if (!firebaseConfig.projectId) { $('gmsg').textContent = 'עוד לא הוגדר Firebase – יש למלא את firebase-config.js'; $('login').disabled = true; throw 0; }
 

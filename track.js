@@ -1,5 +1,5 @@
 // שמירת לחיצות ופניות ב-Firestore. אם Firebase לא מוגדר – לא עושה כלום, והאתר ממשיך לעבוד.
-import { firebaseConfig } from './firebase-config.js';
+import { firebaseConfig } from './firebase-config.js?v=3';
 const V = '10.12.2';
 let db = null, fs = null, readyP = null;
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
