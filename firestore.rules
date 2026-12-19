@@ -9,7 +9,7 @@ service cloud.firestore {
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email in ['nirnagar11@gmail.com'];
+        && request.auth.token.email in ['nirnagar11@gmail.com', 'noybrush@gmail.com'];
     }
 
     function okSrc(s) { return s is string && s.size() <= 30; }

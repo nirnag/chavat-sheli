@@ -11,7 +11,7 @@ export const firebaseConfig = {
 };
 
 // המיילים שמורשים להיכנס לפאנל המנהלים (חייבים להופיע גם ב-firestore.rules)
-export const ADMIN_EMAILS = ["nirnagar11@gmail.com"];
+export const ADMIN_EMAILS = ["nirnagar11@gmail.com", "noybrush@gmail.com"];
 
 // מספר הוואטסאפ של החווה (בפורמט בינלאומי, בלי + ובלי 0 בהתחלה)
 export const WA_PHONE = "972584272327";
