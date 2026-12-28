@@ -116,11 +116,13 @@ tr.done td{opacity:.5}
   </div>
 
   <p class="links">הקישור לפייסבוק: <code>https://chavat-sheli.web.app/facebook</code><br>
-  לאינסטגרם: <code>https://chavat-sheli.web.app/instagram</code></p>
+  לאינסטגרם: <code>https://chavat-sheli.web.app/instagram</code><br>
+  לקבוצות וואטסאפ: <code>https://chavat-sheli.web.app/whatsapp</code><br>
+  למודעה: <code>https://chavat-sheli.web.app/ad</code></p>
 </main>
 
 <script type="module">
-import { firebaseConfig, ADMIN_EMAILS, SOURCE_NAMES } from './firebase-config.js?v=3';
+import { firebaseConfig, ADMIN_EMAILS, SOURCE_NAMES } from './firebase-config.js?v=4';
 const $ = id => document.getElementById(id);
 if (!firebaseConfig.projectId) { $('gmsg').textContent = 'עוד לא הוגדר Firebase – יש למלא את firebase-config.js'; $('login').disabled = true; throw 0; }
 

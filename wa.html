@@ -52,12 +52,12 @@ input:focus-visible,.go:focus-visible,.sec:focus-visible{outline:3px solid #2f6f
 </main>
 
 <script type="module">
-import { WA_PHONE, WA_MESSAGES } from './firebase-config.js?v=3';
+import { WA_PHONE, WA_MESSAGES } from './firebase-config.js?v=4';
 import { save, isMobile } from './track.js?v=3';
 
 const params = new URLSearchParams(location.search);
 const pathSrc = location.pathname.split('/').filter(Boolean).pop() || '';
-const src = (params.get('src') || (/^(facebook|instagram|fb|ig)$/i.test(pathSrc) ? ({fb:'facebook',ig:'instagram'}[pathSrc.toLowerCase()] || pathSrc) : '') || (/facebook|fb\./i.test(document.referrer) || params.has('fbclid') ? 'facebook' : 'direct'))
+const src = (params.get('src') || (/^(facebook|instagram|fb|ig|whatsapp|ad)$/i.test(pathSrc) ? ({fb:'facebook',ig:'instagram'}[pathSrc.toLowerCase()] || pathSrc) : '') || (/facebook|fb\./i.test(document.referrer) || params.has('fbclid') ? 'facebook' : 'direct'))
   .toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30) || 'direct';
 const text = WA_MESSAGES[src] || WA_MESSAGES.default;
 const waUrl = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(text);

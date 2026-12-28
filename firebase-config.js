@@ -20,8 +20,10 @@ export const WA_PHONE = "972584272327";
 export const WA_MESSAGES = {
   facebook: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך הפייסבוק.",
   instagram: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך האינסטגרם.",
+  whatsapp: "הגעתי דרך פרסום בקבוצת WhatsApp, אשמח לפרטים",
+  ad: "הגעתי דרך המודעה, אשמח לפרטים",
   site: "שלום, אשמח לקבל פרטים על הפעילות בחווה. הגעתי דרך האתר.",
   default: "שלום, אשמח לקבל פרטים על הפעילות בחווה."
 };
 
-export const SOURCE_NAMES = { facebook: "פייסבוק", instagram: "אינסטגרם", site: "האתר", direct: "ישיר" };
+export const SOURCE_NAMES = { facebook: "פייסבוק", instagram: "אינסטגרם", whatsapp: "קבוצת וואטסאפ", ad: "מודעה", site: "האתר", direct: "ישיר" };

@@ -7,6 +7,8 @@
       { "source": "/facebook", "destination": "/wa.html" },
       { "source": "/fb", "destination": "/wa.html" },
       { "source": "/instagram", "destination": "/wa.html" },
+      { "source": "/whatsapp", "destination": "/wa.html" },
+      { "source": "/ad", "destination": "/wa.html" },
       { "source": "/ig", "destination": "/wa.html" },
       { "source": "/wa", "destination": "/wa.html" }
     ],
