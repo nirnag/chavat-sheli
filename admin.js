@@ -21,6 +21,7 @@ const srcName = s => SOURCE_NAMES[s] || s;
 const intl = p => { let d = String(p).replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; };
 // סטטוס: new = ממתין, talked = שוחחנו, booked = שוחחנו וקבע תור (פניות ישנות עם "טופל" נחשבות "שוחחנו")
 const st = l => ['new', 'talked', 'booked'].includes(l.status) ? l.status : (l.done ? 'talked' : 'new');
+const fmtAppt = t => { const d = t.toDate ? t.toDate() : t; return d.toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const ST_NAME = { new: 'ממתין', talked: 'שוחחנו', booked: 'קבע תור' };
 
 A.onAuthStateChanged(auth, user => {
@@ -86,11 +87,12 @@ function render() {
                           : `<button class="st" data-st="talked" data-id="${l.id}" type="button">💬 לא קבע – רק שוחחנו</button>`}
          <button class="st" data-st="new" data-id="${l.id}" type="button">↺ להחזיר לממתינים</button>`;
     return `<tr><td class="t">${fmt(l.at)}</td><td>${esc(l.name) || '—'}${l.manual ? '<span class="mtag">ידני</span>' : ''}${l.note ? `<span class="note">${esc(l.note)}</span>` : ''}</td><td class="ph">${esc(l.phone) || '—'}</td><td>${esc(srcName(l.src))}</td>
-      <td class="stc"><span class="badge ${s}">${ST_NAME[s]}</span></td>
+      <td class="stc"><span class="badge ${s}">${ST_NAME[s]}</span>${s === 'booked' && l.appt ? `<span class="appt-when">📅 ${fmtAppt(l.appt)}</span>` : ''}</td>
       <td class="a"><div class="acts">
         ${intl(l.phone) ? `<a class="w" href="https://wa.me/${intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
         <a class="c" href="tel:+${intl(l.phone)}">חיוג</a>` : ''}
         ${btns}
+        <button class="ed" data-edit="${l.id}" type="button">✏️ עריכה</button>
         <button class="del" data-del="${l.id}" type="button">מחיקה</button></div></td></tr>`;
   }).join('') : `<tr><td colspan="6" class="empty">${tab === 'open' ? 'אין פניות שממתינות לחזרה 🎉' : 'עוד אין פניות שטופלו בטווח הזה'}</td></tr>`;
 }
@@ -107,6 +109,8 @@ $('leads').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   try {
+    if (d.edit) { openForm(leads.find(x => x.id === d.edit)); return; }
+    if (d.st === 'booked') { openForm(leads.find(x => x.id === d.id), 'booked'); return; }
     if (d.st) { b.disabled = true; await F.updateDoc(F.doc(db, 'leads', d.id), { status: d.st, done: d.st !== 'new', statusAt: F.serverTimestamp() }); }
     if (d.del) {
       if (d.sure !== '1') { d.sure = '1'; b.textContent = 'בטוח? למחוק'; setTimeout(() => { d.sure = ''; b.textContent = 'מחיקה'; }, 3000); return; }
@@ -128,11 +132,11 @@ $('xlsx').onclick = async () => {
   try {
     const X = await loadXLSX();
     const sorted = [...leads].sort((a, b) => b.at - a.at);
-    const head = ['תאריך פנייה', 'שם', 'טלפון', 'הגיע/ה מ', 'סטטוס', 'נרשם/ה בפועל (קבע תור)', 'הערה', 'איך נוסף'];
-    const ws1 = X.utils.aoa_to_sheet([head, ...sorted.map(l => [l.at, safe(l.name) || '—', safe(l.phone), srcName(l.src), ST_NAME[st(l)], st(l) === 'booked' ? 'כן' : 'לא', safe(l.note), l.manual ? 'ידני' : 'דרך הקישור'])],
+    const head = ['תאריך פנייה', 'שם', 'טלפון', 'הגיע/ה מ', 'סטטוס', 'נרשם/ה בפועל (קבע תור)', 'מועד התור', 'הערה', 'איך נוסף'];
+    const ws1 = X.utils.aoa_to_sheet([head, ...sorted.map(l => [l.at, safe(l.name) || '—', safe(l.phone), srcName(l.src), ST_NAME[st(l)], st(l) === 'booked' ? 'כן' : 'לא', st(l) === 'booked' && l.appt ? fmtAppt(l.appt) : '', safe(l.note), l.manual ? 'ידני' : 'דרך הקישור'])],
       { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
-    ws1['!cols'] = [{ wch: 17 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }, { wch: 30 }, { wch: 12 }];
-    ws1['!autofilter'] = { ref: `A1:H${sorted.length + 1}` };
+    ws1['!cols'] = [{ wch: 17 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }, { wch: 20 }, { wch: 30 }, { wch: 12 }];
+    ws1['!autofilter'] = { ref: `A1:I${sorted.length + 1}` };
 
     const rows = bySource(clicks, leads), n = rows.length, P = "'פניות'";
     const aoa = [['מקור', 'לחיצות על הקישור', 'השאירו מספר', 'שוחחנו איתם', 'נרשמו בפועל (קבעו תור)', '% נרשמו מתוך הפניות']];
@@ -159,32 +163,64 @@ $('xlsx').onclick = async () => {
   btn.disabled = false;
 };
 
-// הוספה ידנית: שם חובה, כל השאר אופציונלי
-const SRC_OPTS = ['manual', 'phone', 'friend', 'facebook', 'instagram', 'whatsapp', 'ad', 'site', 'kids', 'beit-halochem', 'other'];
-$('aSrc').innerHTML = SRC_OPTS.map(s => `<option value="${s}">${esc(srcName(s))}</option>`).join('');
-const toggleAdd = open => {
-  $('addForm').hidden = !open; $('addBtn').setAttribute('aria-expanded', open);
-  if (open) { $('addForm').reset(); $('aErr').textContent = ''; $('aDate').value = new Date().toLocaleDateString('en-CA'); $('aName').focus(); }
-};
-$('addBtn').onclick = () => toggleAdd($('addForm').hidden);
-$('aCancel').onclick = () => toggleAdd(false);
+// טופס אחד להוספה ידנית ולעריכה. בהוספה – שם חובה, כל השאר אופציונלי.
+const SRC_OPTS = ['manual', 'phone', 'friend', 'facebook', 'instagram', 'whatsapp', 'ad', 'site', 'kids', 'beit-halochem', 'direct', 'other'];
+let editing = null; // הפנייה שבעריכה, או null בהוספה
+const ymd = d => d.toLocaleDateString('en-CA');
+const hm = d => d.toTimeString().slice(0, 5);
+const showAppt = () => { $('aAppt').hidden = $('aSt').value !== 'booked'; };
+$('aSt').onchange = showAppt;
+
+function openForm(l = null, forceStatus = null) {
+  editing = l;
+  const f = $('addForm'); f.reset(); $('aErr').textContent = '';
+  const opts = l && !SRC_OPTS.includes(l.src) ? [l.src, ...SRC_OPTS] : SRC_OPTS;
+  $('aSrc').innerHTML = opts.map(s => `<option value="${esc(s)}">${esc(srcName(s))}</option>`).join('');
+  $('fTitle').textContent = l ? 'עריכת פנייה' + (l.name ? ' – ' + l.name : '') : 'הוספת פנייה ידנית';
+  f.querySelector('.save').textContent = l ? 'שמירת שינויים' : 'שמירה';
+  $('aName').value = l?.name || ''; $('aPhone').value = l?.phone || ''; $('aNote').value = l?.note || '';
+  $('aSrc').value = l?.src || 'manual';
+  $('aSt').value = forceStatus || (l ? st(l) : 'new');
+  $('aDate').value = ymd(l ? l.at : new Date());
+  const ap = l?.appt?.toDate ? l.appt.toDate() : null;
+  $('aApD').value = ap ? ymd(ap) : ''; $('aApT').value = ap ? hm(ap) : '';
+  showAppt();
+  f.hidden = false; $('addBtn').setAttribute('aria-expanded', 'true');
+  f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  (forceStatus === 'booked' ? $('aApD') : $('aName')).focus({ preventScroll: true });
+}
+const closeForm = () => { $('addForm').hidden = true; $('addBtn').setAttribute('aria-expanded', 'false'); editing = null; };
+$('addBtn').onclick = () => ($('addForm').hidden || editing) ? openForm() : closeForm();
+$('aCancel').onclick = closeForm;
+
 $('addForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('aName').value.replace(/[<>{}]/g, '').replace(/^[\s=+@-]+/, '').trim().slice(0, 60);
   const phone = $('aPhone').value.replace(/[^0-9+() -]/g, '').trim().slice(0, 20);
   const note = $('aNote').value.replace(/[<>{}]/g, '').trim().slice(0, 300);
   const status = $('aSt').value;
-  if (!name) { $('aErr').textContent = 'חובה למלא שם'; $('aName').focus(); return; }
+  if (!name && !editing) { $('aErr').textContent = 'חובה למלא שם'; $('aName').focus(); return; }
   if (phone && phone.replace(/\D/g, '').length < 9) { $('aErr').textContent = 'מספר הטלפון קצר מדי – תקנו או השאירו ריק'; $('aPhone').focus(); return; }
-  // תאריך: היום = עכשיו, תאריך אחר = 12:00 באותו יום
-  const dv = $('aDate').value, today = new Date().toLocaleDateString('en-CA');
-  const at = !dv || dv === today ? F.serverTimestamp() : F.Timestamp.fromDate(new Date(dv + 'T12:00:00'));
+  if (editing && !editing.manual && !phone) { $('aErr').textContent = 'לפנייה שהגיעה מהקישור חייב להישאר טלפון'; $('aPhone').focus(); return; }
+  let appt = null;
+  if (status === 'booked' && $('aApD').value) {
+    appt = F.Timestamp.fromDate(new Date($('aApD').value + 'T' + ($('aApT').value || '09:00') + ':00'));
+  }
+  // תאריך הפנייה: היום = עכשיו, תאריך אחר = 12:00 באותו יום. בעריכה – משתנה רק אם שיניתם אותו.
+  const dv = $('aDate').value;
   const btn = e.target.querySelector('.save'); btn.disabled = true;
   try {
-    await F.addDoc(F.collection(db, 'leads'), { name, phone, src: $('aSrc').value, at, status, done: status !== 'new', note, manual: true });
-    toggleAdd(false);
+    if (editing) {
+      const upd = { name, phone, note, src: $('aSrc').value, status, done: status !== 'new', appt };
+      if (status !== st(editing)) upd.statusAt = F.serverTimestamp();
+      if (dv && dv !== ymd(editing.at)) upd.at = F.Timestamp.fromDate(new Date(dv + 'T12:00:00'));
+      await F.updateDoc(F.doc(db, 'leads', editing.id), upd);
+    } else {
+      const at = !dv || dv === ymd(new Date()) ? F.serverTimestamp() : F.Timestamp.fromDate(new Date(dv + 'T12:00:00'));
+      await F.addDoc(F.collection(db, 'leads'), { name, phone, src: $('aSrc').value, at, status, done: status !== 'new', note, manual: true, appt });
+    }
+    closeForm();
     if (status !== 'new' && tab === 'open') setTab('done'); else if (status === 'new' && tab === 'done') setTab('open');
-    $('hint').textContent = 'הפנייה של ' + name + ' נוספה ✓';
   } catch (err) { $('aErr').textContent = 'השמירה נכשלה: ' + err.code; }
   btn.disabled = false;
 });

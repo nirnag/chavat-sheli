@@ -37,7 +37,7 @@ service cloud.firestore {
         && (!('status' in request.resource.data) || request.resource.data.status == 'new');
       // הוספה ידנית מהפאנל (רק מנהלים): שם חובה, כל השאר אופציונלי
       allow create: if isAdmin()
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'src', 'at', 'done', 'status', 'statusAt', 'note', 'manual'])
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'src', 'at', 'done', 'status', 'statusAt', 'note', 'manual', 'appt'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
         && request.resource.data.name.matches('^[^<>{}=+@-][^<>{}]*$')
         && request.resource.data.phone is string && (request.resource.data.phone == '' || request.resource.data.phone.matches('^[0-9+() -]{9,20}$'))
@@ -46,14 +46,22 @@ service cloud.firestore {
         && request.resource.data.status in ['new', 'talked', 'booked']
         && request.resource.data.done == (request.resource.data.status != 'new')
         && request.resource.data.note is string && request.resource.data.note.size() <= 300
-        && request.resource.data.manual == true;
+        && request.resource.data.manual == true
+        && (!('appt' in request.resource.data) || request.resource.data.appt == null || request.resource.data.appt is timestamp);
       allow read, delete: if isAdmin();
-      // מנהלים: רק שינוי סטטוס (ממתין / שוחחנו / קבע תור)
+      // מנהלים: עריכת פרטים, סטטוס ומועד התור – עם אותן בדיקות תקינות
       allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'status', 'statusAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'status', 'statusAt', 'name', 'phone', 'src', 'note', 'appt', 'at'])
         && request.resource.data.status in ['new', 'talked', 'booked']
         && request.resource.data.done == (request.resource.data.status != 'new')
-        && request.resource.data.statusAt == request.time;
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && !request.resource.data.name.matches('.*[<>{}].*')
+        && request.resource.data.phone is string && (request.resource.data.phone == '' || request.resource.data.phone.matches('^[0-9+() -]{9,20}$'))
+        && okSrc(request.resource.data.src)
+        && request.resource.data.at is timestamp
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 300))
+        && (!('appt' in request.resource.data) || request.resource.data.appt == null || request.resource.data.appt is timestamp)
+        && (!('statusAt' in request.resource.data) || request.resource.data.statusAt is timestamp);
     }
   }
 }
