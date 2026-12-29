@@ -26,12 +26,28 @@ main{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid
 .msg{color:#b3261e;font-size:14px;margin-top:12px}
 .bar-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar-top h2{font:400 26px "Suez One",serif;color:var(--grass);margin:0;margin-inline-end:auto}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .kpi{background:var(--card);border-radius:18px;padding:16px 18px;border:1px solid var(--line)}
 .kpi b{display:block;font:800 clamp(28px,4vw,40px)/1.1 Heebo,sans-serif;color:var(--grass);font-variant-numeric:tabular-nums}
 .kpi span{color:var(--mute);font-size:14px}
 .kpi.l b{color:var(--horse)}
-@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.xl{background:#1f7244;color:#fff;border-color:#1f7244;font-weight:700}
+.tabs{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.tabs button{border-radius:999px;font-weight:700}
+.tabs button span{display:inline-block;min-width:1.6em;padding:0 6px;margin-inline-start:4px;border-radius:999px;background:var(--grass-l);color:var(--grass);font-variant-numeric:tabular-nums}
+.tabs button[aria-selected="true"]{background:var(--grass);color:#fff;border-color:var(--grass)}
+.tabs button[aria-selected="true"] span{background:#fff}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge.talked{background:var(--horse-l);color:var(--horse)}
+.badge.booked{background:#d8f0de;color:#145a2e}
+.st{min-height:36px;padding:4px 10px;font-size:14px}
+.st.bk{border-color:#1f7244;color:#145a2e}
+table.srct td,table.srct th{text-align:center}table.srct td:first-child,table.srct th:first-child{text-align:start}
+table.srct b{color:#145a2e}
+.hide-st .stc{display:none}
 .panel{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
 .panel h3{margin:0 0 12px;font-size:18px}
 .chart{direction:ltr;display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px}
@@ -66,8 +82,8 @@ tr.done td{opacity:.5}
 .links{font-size:14px;color:var(--mute)}
 .links code{background:var(--grass-l);padding:2px 8px;border-radius:6px;direction:ltr;display:inline-block;overflow-wrap:anywhere}
 @media(max-width:640px){
-  thead{display:none}tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
-  td{border:0;padding:0}td.t{grid-column:1/-1;font-size:13px;color:var(--mute)}td.a{grid-column:1/-1}
+  table:not(.srct) thead{display:none}table:not(.srct) tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  table:not(.srct) td{border:0;padding:0}td.t{grid-column:1/-1;font-size:13px;color:var(--mute)}td.a{grid-column:1/-1}
 }
 </style>
 </head>
@@ -91,14 +107,15 @@ tr.done td{opacity:.5}
     <select id="range" aria-label="טווח זמן">
       <option value="1">היום</option><option value="7">7 ימים</option><option value="30" selected>30 ימים</option><option value="0">הכול</option>
     </select>
-    <button id="csv" type="button">ייצוא פניות ל-CSV</button>
+    <button id="xlsx" class="xl" type="button">⬇ ייצוא לאקסל</button>
   </div>
 
   <div class="kpis">
     <div class="kpi"><b id="kClicks">–</b><span>לחיצות על הקישור</span></div>
     <div class="kpi l"><b id="kLeads">–</b><span>השאירו מספר</span></div>
     <div class="kpi l"><b id="kOpen">–</b><span>ממתינים לחזרה</span></div>
-    <div class="kpi"><b id="kConv">–</b><span>השאירו מספר מתוך הלוחצים</span></div>
+    <div class="kpi"><b id="kBooked">–</b><span>קבעו תור</span></div>
+    <div class="kpi"><b id="kConv">–</b><span>קבעו תור מתוך הפניות</span></div>
   </div>
 
   <div class="panel">
@@ -108,10 +125,16 @@ tr.done td{opacity:.5}
   </div>
 
   <div class="two">
-    <div class="panel"><h3>מאיפה הגיעו</h3><div class="src" id="src"></div></div>
+    <div class="panel"><h3>מאיפה הגיעו</h3>
+      <table class="srct"><thead><tr><th>מקור</th><th>לחיצות</th><th>השאירו</th><th>קבעו תור</th></tr></thead><tbody id="src"></tbody></table>
+    </div>
     <div class="panel">
-      <h3>מספרי טלפון שהושארו</h3>
-      <table><thead><tr><th>מתי</th><th>שם</th><th>טלפון</th><th>מקור</th><th>פעולות</th></tr></thead><tbody id="leads"></tbody></table>
+      <div class="tabs" role="tablist">
+        <button id="tOpen" role="tab" type="button" aria-selected="true">ממתינים לחזרה <span id="nOpen">0</span></button>
+        <button id="tDone" role="tab" type="button" aria-selected="false">טופלו <span id="nDone">0</span></button>
+      </div>
+      <p class="hint" id="hint"></p>
+      <table id="ltab" class="hide-st"><thead><tr><th>מתי</th><th>שם</th><th>טלפון</th><th>מקור</th><th class="stc">סטטוס</th><th>פעולות</th></tr></thead><tbody id="leads"></tbody></table>
     </div>
   </div>
 
@@ -121,101 +144,6 @@ tr.done td{opacity:.5}
   למודעה: <code>https://chavat-sheli.web.app/ad</code></p>
 </main>
 
-<script type="module">
-import { firebaseConfig, ADMIN_EMAILS, SOURCE_NAMES } from './firebase-config.js?v=4';
-const $ = id => document.getElementById(id);
-if (!firebaseConfig.projectId) { $('gmsg').textContent = 'עוד לא הוגדר Firebase – יש למלא את firebase-config.js'; $('login').disabled = true; throw 0; }
-
-const V = '10.12.2';
-const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
-const A = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
-const F = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
-const app = initializeApp(firebaseConfig);
-const auth = A.getAuth(app), db = F.getFirestore(app);
-
-$('login').onclick = () => A.signInWithPopup(auth, new A.GoogleAuthProvider()).catch(e => $('gmsg').textContent = 'הכניסה נכשלה: ' + e.code);
-$('out').onclick = () => A.signOut(auth);
-
-let clicks = [], leads = [], unsub = [];
-const toDate = t => t?.toDate ? t.toDate() : new Date();
-const dayKey = d => d.toLocaleDateString('en-CA');
-const fmt = d => d.toLocaleString('he-IL', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const srcName = s => SOURCE_NAMES[s] || s;
-const intl = p => { let d = p.replace(/\D/g, ''); if (d.startsWith('0')) d = '972' + d.slice(1); return d; };
-
-A.onAuthStateChanged(auth, user => {
-  unsub.forEach(u => u()); unsub = [];
-  const ok = user && ADMIN_EMAILS.map(e => e.toLowerCase()).includes((user.email || '').toLowerCase());
-  $('gate').hidden = !!ok; $('app').hidden = !ok; $('who').hidden = !user;
-  $('email').textContent = user?.email || '';
-  if (user && !ok) $('gmsg').textContent = 'החשבון ' + user.email + ' לא מורשה לפאנל.';
-  if (!ok) return;
-  const q = c => F.query(F.collection(db, c), F.orderBy('at', 'desc'), F.limit(5000));
-  const fail = e => { $('gmsg').textContent = 'אין הרשאה לקרוא – בדקו את כללי Firestore (' + e.code + ')'; $('gate').hidden = false; };
-  unsub.push(F.onSnapshot(q('clicks'), s => { clicks = s.docs.map(d => ({ id: d.id, ...d.data(), at: toDate(d.data().at) })); render(); }, fail));
-  unsub.push(F.onSnapshot(q('leads'), s => { leads = s.docs.map(d => ({ id: d.id, ...d.data(), at: toDate(d.data().at) })); render(); }, fail));
-});
-
-$('range').onchange = () => render();
-
-function render() {
-  const days = +$('range').value;
-  const from = days ? new Date(new Date().setHours(0, 0, 0, 0) - (days - 1) * 864e5) : new Date(0);
-  const C = clicks.filter(c => c.at >= from), L = leads.filter(l => l.at >= from);
-  $('kClicks').textContent = C.length;
-  $('kLeads').textContent = L.length;
-  $('kOpen').textContent = leads.filter(l => !l.done).length;
-  $('kConv').textContent = C.length ? Math.round(L.length / C.length * 100) + '%' : '–';
-
-  // 14-day chart
-  const ds = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5));
-  const cnt = arr => { const m = {}; arr.forEach(x => { const k = dayKey(x.at); m[k] = (m[k] || 0) + 1; }); return m; };
-  const cm = cnt(clicks), lm = cnt(leads);
-  const max = Math.max(1, ...ds.map(d => cm[dayKey(d)] || 0));
-  $('chart').innerHTML = ds.map(d => {
-    const k = dayKey(d), c = cm[k] || 0, l = lm[k] || 0;
-    return `<div class="col" title="${c} לחיצות, ${l} השאירו מספר"><em>${c || ''}</em>
-      <div style="display:flex;gap:2px;align-items:flex-end;width:100%;justify-content:center;height:100%">
-      <i style="height:${c / max * 100}%"></i><i class="ld" style="height:${l / max * 100}%"></i></div>
-      <small>${d.getDate()}/${d.getMonth() + 1}</small></div>`;
-  }).join('');
-
-  // sources
-  const sm = {}; C.forEach(c => sm[c.src] = (sm[c.src] || 0) + 1);
-  const rows = Object.entries(sm).sort((a, b) => b[1] - a[1]);
-  const smax = Math.max(1, ...rows.map(r => r[1]));
-  $('src').innerHTML = rows.length ? rows.map(([s, n]) => `<div><span>${esc(srcName(s))}</span><s><i style="width:${n / smax * 100}%"></i></s><b>${n}</b></div>`).join('')
-    : '<p class="empty">עוד אין לחיצות בטווח הזה</p>';
-
-  // leads table
-  $('leads').innerHTML = L.length ? L.map(l => `<tr class="${l.done ? 'done' : ''}">
-    <td class="t">${fmt(l.at)}</td><td>${esc(l.name) || '—'}</td><td class="ph">${esc(l.phone)}</td><td>${esc(srcName(l.src))}</td>
-    <td class="a"><div class="acts">
-      <a class="w" href="https://wa.me/${intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-      <a class="c" href="tel:${esc(l.phone)}">חיוג</a>
-      <button class="chk" data-done="${l.id}" type="button">${l.done ? '↺ להחזיר' : '✓ טופל'}</button>
-      <button class="del" data-del="${l.id}" type="button">מחיקה</button></div></td></tr>`).join('')
-    : '<tr><td colspan="5" class="empty">עוד לא הושארו מספרים בטווח הזה</td></tr>';
-}
-
-$('leads').addEventListener('click', async e => {
-  const d = e.target.dataset;
-  try {
-    if (d.done) { const l = leads.find(x => x.id === d.done); await F.updateDoc(F.doc(db, 'leads', d.done), { done: !l.done }); }
-    if (d.del) {
-      if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'בטוח? למחוק'; setTimeout(() => { e.target.dataset.sure = ''; e.target.textContent = 'מחיקה'; }, 3000); return; }
-      await F.deleteDoc(F.doc(db, 'leads', d.del));
-    }
-  } catch (err) { alert('הפעולה נכשלה: ' + err.code); }
-});
-
-$('csv').onclick = () => {
-  const rows = [['תאריך', 'שם', 'טלפון', 'מקור', 'טופל'], ...leads.map(l => [l.at.toLocaleString('he-IL'), l.name, l.phone, srcName(l.src), l.done ? 'כן' : 'לא'])];
-  const csv = '\ufeff' + rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: 'leads-chavat-sheli.csv' });
-  a.click();
-};
-</script>
+<script type="module" src="admin.js?v=1"></script>
 </body>
 </html>

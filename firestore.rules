@@ -1,8 +1,8 @@
 rules_version = '2';
 // כללי אבטחה ל-Firestore של חוות שלי.
-// מבקרים יכולים רק להוסיף לחיצה או השארת פרטים – לא לקרוא, לא לשנות ולא למחוק.
-// רק המנהל (לפי המייל) יכול לקרוא, לסמן "טופל" ולמחוק.
-// מייל המנהל מופיע גם ב-firebase-config.js.
+// מבקרים יכולים רק להוסיף לחיצה או פנייה, בתבנית מדויקת – לא לקרוא, לא לשנות ולא למחוק.
+// רק המנהלים (לפי מייל מאומת של Google) יכולים לקרוא, לעדכן סטטוס ולמחוק.
+// כל מה שלא מותר כאן במפורש – חסום (כולל אוספים אחרים).
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -12,7 +12,8 @@ service cloud.firestore {
         && request.auth.token.email in ['nirnagar11@gmail.com', 'noybrush@gmail.com'];
     }
 
-    function okSrc(s) { return s is string && s.size() <= 30; }
+    // רק מקורות מוכרים
+    function okSrc(s) { return s in ['facebook', 'instagram', 'whatsapp', 'ad', 'site', 'direct', 'other']; }
 
     match /clicks/{id} {
       allow create: if request.resource.data.keys().hasOnly(['src', 'at', 'mobile', 'ref'])
@@ -24,15 +25,23 @@ service cloud.firestore {
     }
 
     match /leads/{id} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'src', 'at', 'done'])
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'src', 'at', 'done', 'status'])
         && request.resource.data.name is string && request.resource.data.name.size() <= 60
-        && request.resource.data.phone is string
-        && request.resource.data.phone.size() >= 9 && request.resource.data.phone.size() <= 20
+        // שם בלי תגיות HTML ובלי סימן נוסחה בהתחלה (הגנה מ-XSS ומהזרקת נוסחאות לאקסל)
+        && (request.resource.data.name == '' || request.resource.data.name.matches('^[^<>{}=+@-][^<>{}]*$'))
+        // טלפון: רק ספרות ו + - ( ) ורווח, 9–20 תווים
+        && request.resource.data.phone is string && request.resource.data.phone.matches('^[0-9+() -]{9,20}$')
         && okSrc(request.resource.data.src)
         && request.resource.data.at == request.time
-        && request.resource.data.done == false;
+        && request.resource.data.done == false
+        && (!('status' in request.resource.data) || request.resource.data.status == 'new');
       allow read, delete: if isAdmin();
-      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done']);
+      // מנהלים: רק שינוי סטטוס (ממתין / שוחחנו / קבע תור)
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'status', 'statusAt'])
+        && request.resource.data.status in ['new', 'talked', 'booked']
+        && request.resource.data.done == (request.resource.data.status != 'new')
+        && request.resource.data.statusAt == request.time;
     }
   }
 }

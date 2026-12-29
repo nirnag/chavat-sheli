@@ -26,4 +26,4 @@ export const WA_MESSAGES = {
   default: "שלום, אשמח לקבל פרטים על הפעילות בחווה."
 };
 
-export const SOURCE_NAMES = { facebook: "פייסבוק", instagram: "אינסטגרם", whatsapp: "קבוצת וואטסאפ", ad: "מודעה", site: "האתר", direct: "ישיר" };
+export const SOURCE_NAMES = { facebook: "פייסבוק", instagram: "אינסטגרם", whatsapp: "קבוצת וואטסאפ", ad: "מודעה", site: "האתר", direct: "ישיר", other: "אחר" };
