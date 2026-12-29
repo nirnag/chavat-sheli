@@ -35,6 +35,18 @@ service cloud.firestore {
         && request.resource.data.at == request.time
         && request.resource.data.done == false
         && (!('status' in request.resource.data) || request.resource.data.status == 'new');
+      // הוספה ידנית מהפאנל (רק מנהלים): שם חובה, כל השאר אופציונלי
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'src', 'at', 'done', 'status', 'statusAt', 'note', 'manual'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 60
+        && request.resource.data.name.matches('^[^<>{}=+@-][^<>{}]*$')
+        && request.resource.data.phone is string && (request.resource.data.phone == '' || request.resource.data.phone.matches('^[0-9+() -]{9,20}$'))
+        && okSrc(request.resource.data.src)
+        && request.resource.data.at is timestamp
+        && request.resource.data.status in ['new', 'talked', 'booked']
+        && request.resource.data.done == (request.resource.data.status != 'new')
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.manual == true;
       allow read, delete: if isAdmin();
       // מנהלים: רק שינוי סטטוס (ממתין / שוחחנו / קבע תור)
       allow update: if isAdmin()

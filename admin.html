@@ -48,6 +48,18 @@ main{max-width:1100px;margin:0 auto;padding:22px max(4vw,16px) 60px;display:grid
 table.srct td,table.srct th{text-align:center}table.srct td:first-child,table.srct th:first-child{text-align:start}
 table.srct b{color:#145a2e}
 .hide-st .stc{display:none}
+.add{border-color:var(--grass);color:var(--grass);font-weight:700;margin:4px 0}
+.addf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;background:var(--grass-l);border-radius:14px;padding:14px;margin:8px 0}
+.addf h4{grid-column:1/-1;margin:0;font-size:16px}
+.addf label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.addf label b{color:#b3261e}
+.addf input,.addf select,.addf textarea{font:16px Heebo,sans-serif;padding:8px 10px;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);width:100%}
+.addf .wide{grid-column:1/-1}
+.addf .save{background:var(--grass);color:#fff;border-color:var(--grass);font-weight:700}
+.addf .err{color:#b3261e;font-size:14px;margin:0;min-height:0}
+@media(max-width:560px){.addf{grid-template-columns:1fr}}
+.note{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.mtag{font-size:11px;color:var(--horse);background:var(--horse-l);border-radius:6px;padding:0 6px;margin-inline-start:4px}
 .panel{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
 .panel h3{margin:0 0 12px;font-size:18px}
 .chart{direction:ltr;display:flex;align-items:flex-end;gap:4px;height:170px;padding-top:18px}
@@ -133,6 +145,18 @@ tr.done td{opacity:.5}
         <button id="tOpen" role="tab" type="button" aria-selected="true">ממתינים לחזרה <span id="nOpen">0</span></button>
         <button id="tDone" role="tab" type="button" aria-selected="false">טופלו <span id="nDone">0</span></button>
       </div>
+      <button id="addBtn" class="add" type="button" aria-expanded="false" aria-controls="addForm">➕ הוספה ידנית</button>
+      <form id="addForm" class="addf" hidden novalidate>
+        <h4>הוספת פנייה ידנית</h4>
+        <label>שם <b>*</b><input id="aName" maxlength="60" required autocomplete="off"></label>
+        <label>טלפון<input id="aPhone" type="tel" dir="ltr" maxlength="20" placeholder="050-0000000" autocomplete="off"></label>
+        <label>מאיפה הגיע/ה<select id="aSrc"></select></label>
+        <label>סטטוס<select id="aSt"><option value="new">ממתין לחזרה</option><option value="talked">שוחחנו</option><option value="booked">קבע תור</option></select></label>
+        <label>תאריך פנייה<input id="aDate" type="date"></label>
+        <label class="wide">הערה<textarea id="aNote" maxlength="300" rows="2" placeholder="למשל: זכאי שיקומי, מעדיף בוקר"></textarea></label>
+        <p class="err wide" id="aErr" role="alert"></p>
+        <div class="wide acts"><button class="save" type="submit">שמירה</button><button id="aCancel" type="button">ביטול</button></div>
+      </form>
       <p class="hint" id="hint"></p>
       <table id="ltab" class="hide-st"><thead><tr><th>מתי</th><th>שם</th><th>טלפון</th><th>מקור</th><th class="stc">סטטוס</th><th>פעולות</th></tr></thead><tbody id="leads"></tbody></table>
     </div>
@@ -144,6 +168,6 @@ tr.done td{opacity:.5}
   למודעה: <code>https://chavat-sheli.web.app/ad</code></p>
 </main>
 
-<script type="module" src="admin.js?v=1"></script>
+<script type="module" src="admin.js?v=2"></script>
 </body>
 </html>

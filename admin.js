@@ -85,11 +85,11 @@ function render() {
       : `${s === 'talked' ? `<button class="st bk" data-st="booked" data-id="${l.id}" type="button">📅 קבע תור</button>`
                           : `<button class="st" data-st="talked" data-id="${l.id}" type="button">💬 לא קבע – רק שוחחנו</button>`}
          <button class="st" data-st="new" data-id="${l.id}" type="button">↺ להחזיר לממתינים</button>`;
-    return `<tr><td class="t">${fmt(l.at)}</td><td>${esc(l.name) || '—'}</td><td class="ph">${esc(l.phone)}</td><td>${esc(srcName(l.src))}</td>
+    return `<tr><td class="t">${fmt(l.at)}</td><td>${esc(l.name) || '—'}${l.manual ? '<span class="mtag">ידני</span>' : ''}${l.note ? `<span class="note">${esc(l.note)}</span>` : ''}</td><td class="ph">${esc(l.phone) || '—'}</td><td>${esc(srcName(l.src))}</td>
       <td class="stc"><span class="badge ${s}">${ST_NAME[s]}</span></td>
       <td class="a"><div class="acts">
-        <a class="w" href="https://wa.me/${intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
-        <a class="c" href="tel:${intl(l.phone) ? '+' + intl(l.phone) : ''}">חיוג</a>
+        ${intl(l.phone) ? `<a class="w" href="https://wa.me/${intl(l.phone)}" target="_blank" rel="noopener">וואטסאפ</a>
+        <a class="c" href="tel:+${intl(l.phone)}">חיוג</a>` : ''}
         ${btns}
         <button class="del" data-del="${l.id}" type="button">מחיקה</button></div></td></tr>`;
   }).join('') : `<tr><td colspan="6" class="empty">${tab === 'open' ? 'אין פניות שממתינות לחזרה 🎉' : 'עוד אין פניות שטופלו בטווח הזה'}</td></tr>`;
@@ -128,11 +128,11 @@ $('xlsx').onclick = async () => {
   try {
     const X = await loadXLSX();
     const sorted = [...leads].sort((a, b) => b.at - a.at);
-    const head = ['תאריך פנייה', 'שם', 'טלפון', 'הגיע/ה מ', 'סטטוס', 'נרשם/ה בפועל (קבע תור)'];
-    const ws1 = X.utils.aoa_to_sheet([head, ...sorted.map(l => [l.at, safe(l.name) || '—', safe(l.phone), srcName(l.src), ST_NAME[st(l)], st(l) === 'booked' ? 'כן' : 'לא'])],
+    const head = ['תאריך פנייה', 'שם', 'טלפון', 'הגיע/ה מ', 'סטטוס', 'נרשם/ה בפועל (קבע תור)', 'הערה', 'איך נוסף'];
+    const ws1 = X.utils.aoa_to_sheet([head, ...sorted.map(l => [l.at, safe(l.name) || '—', safe(l.phone), srcName(l.src), ST_NAME[st(l)], st(l) === 'booked' ? 'כן' : 'לא', safe(l.note), l.manual ? 'ידני' : 'דרך הקישור'])],
       { cellDates: true, dateNF: 'dd/mm/yyyy hh:mm' });
-    ws1['!cols'] = [{ wch: 17 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }];
-    ws1['!autofilter'] = { ref: `A1:F${sorted.length + 1}` };
+    ws1['!cols'] = [{ wch: 17 }, { wch: 18 }, { wch: 15 }, { wch: 15 }, { wch: 10 }, { wch: 22 }, { wch: 30 }, { wch: 12 }];
+    ws1['!autofilter'] = { ref: `A1:H${sorted.length + 1}` };
 
     const rows = bySource(clicks, leads), n = rows.length, P = "'פניות'";
     const aoa = [['מקור', 'לחיצות על הקישור', 'השאירו מספר', 'שוחחנו איתם', 'נרשמו בפועל (קבעו תור)', '% נרשמו מתוך הפניות']];
@@ -158,3 +158,33 @@ $('xlsx').onclick = async () => {
   } catch (e) { $('hint').textContent = 'הייצוא נכשל, נסו שוב'; console.warn(e); }
   btn.disabled = false;
 };
+
+// הוספה ידנית: שם חובה, כל השאר אופציונלי
+const SRC_OPTS = ['manual', 'phone', 'friend', 'facebook', 'instagram', 'whatsapp', 'ad', 'site', 'kids', 'beit-halochem', 'other'];
+$('aSrc').innerHTML = SRC_OPTS.map(s => `<option value="${s}">${esc(srcName(s))}</option>`).join('');
+const toggleAdd = open => {
+  $('addForm').hidden = !open; $('addBtn').setAttribute('aria-expanded', open);
+  if (open) { $('addForm').reset(); $('aErr').textContent = ''; $('aDate').value = new Date().toLocaleDateString('en-CA'); $('aName').focus(); }
+};
+$('addBtn').onclick = () => toggleAdd($('addForm').hidden);
+$('aCancel').onclick = () => toggleAdd(false);
+$('addForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('aName').value.replace(/[<>{}]/g, '').replace(/^[\s=+@-]+/, '').trim().slice(0, 60);
+  const phone = $('aPhone').value.replace(/[^0-9+() -]/g, '').trim().slice(0, 20);
+  const note = $('aNote').value.replace(/[<>{}]/g, '').trim().slice(0, 300);
+  const status = $('aSt').value;
+  if (!name) { $('aErr').textContent = 'חובה למלא שם'; $('aName').focus(); return; }
+  if (phone && phone.replace(/\D/g, '').length < 9) { $('aErr').textContent = 'מספר הטלפון קצר מדי – תקנו או השאירו ריק'; $('aPhone').focus(); return; }
+  // תאריך: היום = עכשיו, תאריך אחר = 12:00 באותו יום
+  const dv = $('aDate').value, today = new Date().toLocaleDateString('en-CA');
+  const at = !dv || dv === today ? F.serverTimestamp() : F.Timestamp.fromDate(new Date(dv + 'T12:00:00'));
+  const btn = e.target.querySelector('.save'); btn.disabled = true;
+  try {
+    await F.addDoc(F.collection(db, 'leads'), { name, phone, src: $('aSrc').value, at, status, done: status !== 'new', note, manual: true });
+    toggleAdd(false);
+    if (status !== 'new' && tab === 'open') setTab('done'); else if (status === 'new' && tab === 'done') setTab('open');
+    $('hint').textContent = 'הפנייה של ' + name + ' נוספה ✓';
+  } catch (err) { $('aErr').textContent = 'השמירה נכשלה: ' + err.code; }
+  btn.disabled = false;
+});
