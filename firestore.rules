@@ -12,8 +12,8 @@ service cloud.firestore {
         && request.auth.token.email in ['nirnagar11@gmail.com', 'noybrush@gmail.com'];
     }
 
-    // רק מקורות מוכרים
-    function okSrc(s) { return s in ['facebook', 'instagram', 'whatsapp', 'ad', 'site', 'direct', 'other']; }
+    // מקור: רק אותיות אנגליות קטנות, ספרות, מקף וקו תחתון (עד 30 תווים)
+    function okSrc(s) { return s is string && s.matches('^[a-z0-9_-]{1,30}$'); }
 
     match /clicks/{id} {
       allow create: if request.resource.data.keys().hasOnly(['src', 'at', 'mobile', 'ref'])

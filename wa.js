@@ -2,13 +2,13 @@
 import { WA_PHONE, WA_MESSAGES } from './firebase-config.js?v=5';
 import { save, isMobile } from './track.js?v=4';
 
-const KNOWN = ['facebook', 'instagram', 'whatsapp', 'ad', 'site', 'direct'];
-const ALIAS = { fb: 'facebook', ig: 'instagram' };
+const ALIAS = { fb: 'facebook', ig: 'instagram', wa: '' };
 const params = new URLSearchParams(location.search);
 const pathSrc = (location.pathname.split('/').filter(Boolean).pop() || '').toLowerCase();
-let src = (params.get('src') || '').toLowerCase() || pathSrc;
-src = ALIAS[src] || src;
-if (!KNOWN.includes(src)) src = (/facebook|fb\./i.test(document.referrer) || params.has('fbclid')) ? 'facebook' : (params.get('src') ? 'other' : 'direct');
+const clean = s => (s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+let src = clean(params.get('src')) || (/^(facebook|instagram|fb|ig|whatsapp|ad)$/.test(pathSrc) ? pathSrc : '');
+src = ALIAS[src] ?? src;
+if (!src) src = (/facebook|fb\./i.test(document.referrer) || params.has('fbclid')) ? 'facebook' : 'direct';
 const waUrl = 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(WA_MESSAGES[src] || WA_MESSAGES.default);
 const openedAt = Date.now();
 
